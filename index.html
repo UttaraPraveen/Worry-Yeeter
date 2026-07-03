@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE WORRY YEETER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Special+Elite&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0a0a;
+    --paper:#f2f0e9;
+    --paper2:#e8e5da;
+    --line:#0a0a0a;
+    --muted:#6b6a63;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0;
+    padding:0;
+    height:100%;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Space Mono', monospace;
+    overflow-x:hidden;
+  }
+
+  /* halftone + grain texture */
+  body{
+    background-image:
+      radial-gradient(circle, rgba(10,10,10,0.09) 1px, transparent 1.2px);
+    background-size:14px 14px;
+    position:relative;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    opacity:0.5;
+    mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/></svg>");
+    z-index:1;
+  }
+
+  .stage{
+    position:relative;
+    z-index:2;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:40px 20px;
+  }
+
+  /* ---------- HEADER ---------- */
+  .masthead{
+    text-align:center;
+    margin-bottom:34px;
+    user-select:none;
+  }
+  .masthead .rule{
+    width:120px;
+    height:3px;
+    background:var(--ink);
+    margin:0 auto 14px;
+  }
+  .masthead h1{
+    font-family:'Archivo Black', sans-serif;
+    font-size:clamp(2.4rem, 8vw, 4.6rem);
+    letter-spacing:-1px;
+    line-height:0.95;
+    margin:0;
+    text-transform:uppercase;
+  }
+  .masthead h1 .yeet-word{
+    display:inline-block;
+    transform:rotate(-3deg);
+    position:relative;
+  }
+  .masthead .sub{
+    font-family:'Special Elite', monospace;
+    font-size:0.85rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-top:10px;
+  }
+  .masthead .issue{
+    font-size:0.7rem;
+    letter-spacing:1px;
+    color:var(--muted);
+    margin-top:6px;
+    text-transform:uppercase;
+  }
+
+  /* ---------- CARD ---------- */
+  .card-wrap{
+    position:relative;
+    width:min(560px, 92vw);
+  }
+
+  .card{
+    background:var(--paper2);
+    border:3px solid var(--ink);
+    padding:34px 28px 28px;
+    position:relative;
+    transform:rotate(-0.6deg);
+    box-shadow: 8px 8px 0 var(--ink);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .card:hover{
+    transform:rotate(0deg) translateY(-2px);
+    box-shadow: 10px 10px 0 var(--ink);
+  }
+
+  .card::before{
+    content:"EXHIBIT A";
+    position:absolute;
+    top:-13px;
+    left:24px;
+    background:var(--paper);
+    border:2px solid var(--ink);
+    padding:2px 10px;
+    font-size:0.65rem;
+    letter-spacing:2px;
+    font-weight:700;
+  }
+
+  .corner-x{
+    position:absolute;
+    font-size:0.75rem;
+    color:var(--ink);
+    opacity:0.55;
+  }
+  .corner-x.tl{ top:6px; left:6px; }
+  .corner-x.tr{ top:6px; right:6px; }
+  .corner-x.bl{ bottom:6px; left:6px; }
+  .corner-x.br{ bottom:6px; right:6px; }
+
+  label.prompt{
+    display:block;
+    font-family:'Special Elite', monospace;
+    font-size:0.8rem;
+    letter-spacing:1px;
+    margin-bottom:10px;
+    color:var(--ink);
+  }
+  label.prompt .blink{
+    display:inline-block;
+    width:8px;
+    animation: blink 1.1s steps(2) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  textarea{
+    width:100%;
+    min-height:130px;
+    resize:none;
+    background:var(--paper);
+    border:2px solid var(--ink);
+    padding:16px;
+    font-family:'Special Elite', monospace;
+    font-size:1.05rem;
+    line-height:1.5;
+    color:var(--ink);
+    outline:none;
+    transition: transform 0.55s cubic-bezier(.55,-0.4,.2,1.4),
+                opacity 0.5s ease,
+                filter 0.4s ease;
+    transform-origin:center center;
+  }
+  textarea::placeholder{
+    color:#8c8a80;
+  }
+  textarea:focus{
+    box-shadow: 0 0 0 3px rgba(10,10,10,0.08) inset;
+  }
+
+  /* the yeet flight */
+  textarea.yeet-left{
+    animation: flingLeft 0.85s cubic-bezier(.4,0,.7,1) forwards;
+  }
+  textarea.yeet-right{
+    animation: flingRight 0.85s cubic-bezier(.4,0,.7,1) forwards;
+  }
+  textarea.yeet-up{
+    animation: flingUp 0.85s cubic-bezier(.4,0,.7,1) forwards;
+  }
+
+  @keyframes flingLeft{
+    0%{ transform: translate(0,0) rotate(0deg) scale(1); opacity:1; filter:blur(0px); }
+    25%{ transform: translate(-40px,-30px) rotate(-70deg) scale(0.9); opacity:1; }
+    100%{ transform: translate(-160vw, -120px) rotate(-900deg) scale(0.05); opacity:0; filter:blur(2px); }
+  }
+  @keyframes flingRight{
+    0%{ transform: translate(0,0) rotate(0deg) scale(1); opacity:1; filter:blur(0px); }
+    25%{ transform: translate(40px,-30px) rotate(70deg) scale(0.9); opacity:1; }
+    100%{ transform: translate(160vw, -120px) rotate(900deg) scale(0.05); opacity:0; filter:blur(2px); }
+  }
+  @keyframes flingUp{
+    0%{ transform: translate(0,0) rotate(0deg) scale(1); opacity:1; filter:blur(0px); }
+    20%{ transform: translate(0,-40px) rotate(40deg) scale(0.95); opacity:1; }
+    100%{ transform: translate(60px, -140vh) rotate(1080deg) scale(0.04); opacity:0; filter:blur(2px); }
+  }
+
+  .card.shake{
+    animation: shake 0.4s ease;
+  }
+  @keyframes shake{
+    0%,100%{ transform: rotate(-0.6deg); }
+    20%{ transform: rotate(-2.2deg) translateX(-4px); }
+    40%{ transform: rotate(1.6deg) translateX(4px); }
+    60%{ transform: rotate(-1.2deg) translateX(-3px); }
+    80%{ transform: rotate(0.8deg) translateX(2px); }
+  }
+
+  /* ---------- FOOTER ROW ---------- */
+  .row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:18px;
+    gap:14px;
+  }
+  .counter{
+    font-family:'Special Elite', monospace;
+    font-size:0.72rem;
+    color:var(--muted);
+    letter-spacing:0.5px;
+  }
+  .counter b{
+    color:var(--ink);
+    font-size:0.85rem;
+  }
+
+  /* ---------- YEET BUTTON ---------- */
+  .yeet-btn{
+    position:relative;
+    width:118px;
+    height:118px;
+    border-radius:50%;
+    border:3px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Archivo Black', sans-serif;
+    font-size:1.3rem;
+    letter-spacing:1px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    margin:6px auto 0;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 4px 4px 0 var(--ink);
+    user-select:none;
+  }
+  .yeet-btn::before{
+    content:"";
+    position:absolute;
+    inset:8px;
+    border-radius:50%;
+    border:1.5px dashed var(--paper);
+    opacity:0.6;
+  }
+  .yeet-btn:hover{
+    transform: translate(-2px,-2px);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .yeet-btn:active{
+    transform: translate(2px,2px) scale(0.96);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+  .yeet-btn:disabled{
+    cursor:default;
+    opacity:0.55;
+  }
+  .yeet-btn.punch{
+    animation: punch 0.35s ease;
+  }
+  @keyframes punch{
+    0%{ transform:scale(1); }
+    40%{ transform:scale(0.82) rotate(-8deg); }
+    70%{ transform:scale(1.08) rotate(4deg); }
+    100%{ transform:scale(1) rotate(0deg); }
+  }
+
+  .btn-center{
+    display:flex;
+    justify-content:center;
+    margin-top:22px;
+  }
+
+  .clear-link{
+    background:none;
+    border:none;
+    font-family:'Space Mono', monospace;
+    font-size:0.7rem;
+    letter-spacing:1px;
+    color:var(--muted);
+    text-decoration:underline;
+    cursor:pointer;
+    padding:0;
+  }
+  .clear-link:hover{ color:var(--ink); }
+
+  .footnote{
+    margin-top:30px;
+    font-size:0.68rem;
+    color:var(--muted);
+    letter-spacing:1px;
+    text-align:center;
+    max-width:420px;
+    font-family:'Special Elite', monospace;
+  }
+
+  /* ---------- PARTICLES ---------- */
+  .particle{
+    position:fixed;
+    z-index:5;
+    font-family:'Space Mono', monospace;
+    font-weight:700;
+    color:var(--ink);
+    pointer-events:none;
+    will-change:transform, opacity;
+  }
+
+  /* ---------- TOAST ---------- */
+  .toast{
+    position:fixed;
+    left:50%;
+    bottom:56px;
+    transform:translateX(-50%) translateY(20px) rotate(-3deg) scale(0.8);
+    background:var(--ink);
+    color:var(--paper);
+    border:3px solid var(--ink);
+    padding:14px 26px;
+    font-family:'Archivo Black', sans-serif;
+    font-size:1rem;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    opacity:0;
+    z-index:20;
+    pointer-events:none;
+    box-shadow: 5px 5px 0 rgba(10,10,10,0.35);
+  }
+  .toast::before{
+    content:"";
+    position:absolute;
+    inset:4px;
+    border:1px dashed var(--paper);
+    opacity:0.5;
+  }
+  .toast.show{
+    animation: toastPop 2.1s cubic-bezier(.2,.9,.3,1.3) forwards;
+  }
+  @keyframes toastPop{
+    0%{ opacity:0; transform:translateX(-50%) translateY(20px) rotate(-3deg) scale(0.7); }
+    12%{ opacity:1; transform:translateX(-50%) translateY(0) rotate(-2deg) scale(1.06); }
+    20%{ transform:translateX(-50%) translateY(0) rotate(1deg) scale(1); }
+    85%{ opacity:1; transform:translateX(-50%) translateY(0) rotate(-1deg) scale(1); }
+    100%{ opacity:0; transform:translateX(-50%) translateY(-14px) rotate(-1deg) scale(0.95); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
+  }
+
+  @media (max-width:480px){
+    .card{ padding:26px 18px 22px; }
+    .yeet-btn{ width:100px; height:100px; font-size:1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <div class="masthead">
+    <div class="rule"></div>
+    <h1>THE WORRY<br><span class="yeet-word">YEETER</span></h1>
+    <div class="sub">a device for the disposal of thoughts</div>
+    <div class="issue">— strictly no refunds, no regrets —</div>
+  </div>
+
+  <div class="card-wrap">
+    <div class="card" id="card">
+      <span class="corner-x tl">✕</span>
+      <span class="corner-x tr">✕</span>
+      <span class="corner-x bl">✕</span>
+      <span class="corner-x br">✕</span>
+
+      <label class="prompt" for="worry">WHAT'S BUGGING YOU TODAY<span class="blink">_</span></label>
+      <textarea id="worry" placeholder="e.g. what if the elevator judges me for taking it one floor"></textarea>
+
+      <div class="row">
+        <div class="counter">YEETED SO FAR: <b id="count">0</b></div>
+        <button class="clear-link" id="clearBtn" type="button">clear</button>
+      </div>
+
+      <div class="btn-center">
+        <button class="yeet-btn" id="yeetBtn" type="button">YEET<br>IT</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footnote">Nothing you type is saved, sent, or seen. It exists for exactly as long as it takes to fling it into the void.</div>
+
+</div>
+
+<div class="toast" id="toast">Poof. It's gone.</div>
+
+<script>
+  const textarea = document.getElementById('worry');
+  const card = document.getElementById('card');
+  const btn = document.getElementById('yeetBtn');
+  const toast = document.getElementById('toast');
+  const countEl = document.getElementById('count');
+  const clearBtn = document.getElementById('clearBtn');
+
+  let count = 0;
+  let flinging = false;
+
+  const messages = [
+    "Poof. It's gone.",
+    "Yeeted into the void.",
+    "Gone. Never happened.",
+    "Deleted from existence.",
+    "That's the void's problem now.",
+    "Launched. Untraceable.",
+    "Worry successfully evicted."
+  ];
+
+  const placeholders = [
+    "e.g. what if the elevator judges me for taking it one floor",
+    "e.g. did I leave the stove on (I did not leave the stove on)",
+    "e.g. that email I sent 4 years ago",
+    "e.g. whether the dog actually respects me",
+    "e.g. is my plant judging my life choices",
+    "e.g. that thing I said in 8th grade"
+  ];
+  textarea.placeholder = placeholders[Math.floor(Math.random()*placeholders.length)];
+
+  function spawnParticles(originRect){
+    const symbols = ['*','x','-','+','·','#'];
+    const n = 14;
+    for(let i=0;i<n;i++){
+      const p = document.createElement('span');
+      p.className = 'particle';
+      p.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+      const size = 10 + Math.random()*16;
+      p.style.fontSize = size + 'px';
+      const startX = originRect.left + originRect.width/2 + (Math.random()-0.5)*originRect.width*0.6;
+      const startY = originRect.top + originRect.height/2 + (Math.random()-0.5)*originRect.height*0.4;
+      p.style.left = startX + 'px';
+      p.style.top = startY + 'px';
+      document.body.appendChild(p);
+
+      const angle = Math.random()*Math.PI*2;
+      const dist = 60 + Math.random()*140;
+      const dx = Math.cos(angle)*dist;
+      const dy = Math.sin(angle)*dist - 40;
+      const rot = (Math.random()-0.5)*720;
+      const dur = 500 + Math.random()*500;
+
+      p.animate([
+        { transform:'translate(0,0) rotate(0deg)', opacity:1 },
+        { transform:`translate(${dx}px, ${dy}px) rotate(${rot}deg)`, opacity:0 }
+      ], {
+        duration: dur,
+        easing: 'cubic-bezier(.2,.7,.4,1)',
+        fill:'forwards'
+      });
+
+      setTimeout(()=>p.remove(), dur+50);
+    }
+  }
+
+  function showToast(){
+    toast.textContent = messages[Math.floor(Math.random()*messages.length)];
+    toast.classList.remove('show');
+    void toast.offsetWidth;
+    toast.classList.add('show');
+  }
+
+  btn.addEventListener('click', ()=>{
+    const text = textarea.value.trim();
+    btn.classList.remove('punch');
+    void btn.offsetWidth;
+    btn.classList.add('punch');
+
+    if(!text){
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+      textarea.focus();
+      return;
+    }
+
+    if(flinging) return;
+    flinging = true;
+    btn.disabled = true;
+
+    const rect = textarea.getBoundingClientRect();
+    spawnParticles(rect);
+
+    const dirs = ['yeet-left','yeet-right','yeet-up'];
+    const dir = dirs[Math.floor(Math.random()*dirs.length)];
+    textarea.classList.add(dir);
+
+    setTimeout(()=>{
+      count++;
+      countEl.textContent = count;
+      showToast();
+    }, 420);
+
+    setTimeout(()=>{
+      textarea.classList.remove(dir);
+      textarea.value = '';
+      textarea.placeholder = placeholders[Math.floor(Math.random()*placeholders.length)];
+      textarea.style.opacity = '';
+      flinging = false;
+      btn.disabled = false;
+    }, 880);
+  });
+
+  clearBtn.addEventListener('click', ()=>{
+    textarea.value = '';
+    textarea.focus();
+  });
+
+  textarea.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)){
+      btn.click();
+    }
+  });
+</script>
+
+</body>
+</html>
